@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import insa.soa.OrderService.InventoryRestClient;
 import insa.soa.OrderService.model.Client;
 import insa.soa.OrderService.model.Commande;
 
@@ -18,6 +19,7 @@ import insa.soa.OrderService.model.Commande;
 public class Commanderessource {
 
 	private static ArrayList<Commande> commandeList = new ArrayList<>();
+	private final InventoryRestClient inventoryClient = new InventoryRestClient();
 	
 	public static ArrayList<Commande> commandeList() {
 		return commandeList;
@@ -50,7 +52,11 @@ public class Commanderessource {
 	public Commande addCommande(@PathVariable int idClient, @RequestBody Map<String,String> body) {
 		Client client = findClient(idClient);
 		if (client == null) return null;
-		Commande commande = new Commande(body.get("objet"), idClient);
+		String nomObjet = body.get("objet");
+		int stock = inventoryClient.getQuantity(nomObjet);
+		if (stock < 1) return null;
+		inventoryClient.removeQuantity(nomObjet, 1);
+		Commande commande = new Commande(nomObjet, idClient);
 		commandeList.add(commande);
 		client.addCommande(commande.getId());
 		return commande;
