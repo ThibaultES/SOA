@@ -58,8 +58,6 @@ public class Commanderessource {
 		Client client = findClient(idClient);
 		if (client == null) return null;
 		String nomObjet = body.get("objet");
-		int stock = inventoryClient.getQuantity(nomObjet);
-		if (stock < 1) return null;
 		Commande commande = new Commande(nomObjet, idClient);
 		inventoryClient.removeQuantity(nomObjet, 1, commande.getId());
 		commandeList.add(commande);

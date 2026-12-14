@@ -1,6 +1,7 @@
 package insa.soa.InventoryService.controller;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -132,6 +133,13 @@ public class InventoryRessource {
 				return o;
 			}
 		}
+		
+		WaitingCommande wc = new WaitingCommande(Integer.parseInt(body.get("idCommande")), Integer.parseInt(body.get("quantite")), body.get("nom"));
+		waitingCommandes.add(wc);
+		var map = new HashMap<String, String>();
+		map.put("nom", body.get("nom"));
+		map.put("quantite", "0");
+		addObjet(map);
 		return null;
 	}
 	
