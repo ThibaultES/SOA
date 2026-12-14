@@ -25,10 +25,10 @@ public class InventoryRestClient {
         return quantity;
     }
 
-    public void removeQuantity(String nom, int quantite) {
+    public void removeQuantity(String nom, int quantite, int idCommande) {
         restTemplate.put(
                 "http://InventoryService/inventory/remove",
-                Map.of("nom", nom, "quantite", Integer.toString(quantite))
+                Map.of("nom", nom, "quantite", Integer.toString(quantite), "idCommande", idCommande)
         );
     }
 }

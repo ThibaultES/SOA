@@ -60,8 +60,8 @@ public class Commanderessource {
 		String nomObjet = body.get("objet");
 		int stock = inventoryClient.getQuantity(nomObjet);
 		if (stock < 1) return null;
-		inventoryClient.removeQuantity(nomObjet, 1);
 		Commande commande = new Commande(nomObjet, idClient);
+		inventoryClient.removeQuantity(nomObjet, 1, commande.getId());
 		commandeList.add(commande);
 		client.addCommande(commande.getId());
 		return commande;
@@ -103,4 +103,9 @@ public class Commanderessource {
 		return null;
 	}
 	
+	@GetMapping(value="/commandes/stock/{nomObjet}")
+	public boolean isStock(@PathVariable String nomObjet) {
+		int stock = inventoryClient.getQuantity(nomObjet);
+		return stock > 0;
+	}
 }

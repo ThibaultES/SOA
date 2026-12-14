@@ -17,6 +17,41 @@ import insa.soa.InventoryService.model.Objet;
 @RestController
 public class InventoryRessource {
 	
+	private class WaitingCommande {
+		public int idCommande;
+		public int quantite;
+		public String nomObjet;
+		
+		public WaitingCommande(int idCommande, int quantite, String nomObjet) {
+			this.idCommande = idCommande;
+			this.quantite = quantite;
+			this.nomObjet = nomObjet;
+		}
+	}
+	
+	private static ArrayList<WaitingCommande> waitingCommandes = new ArrayList<>();
+	
+	private static int remplirCommandesEnAttente(String nomObjet, int quantite) {
+		int sum = 0;
+		for (var c : waitingCommandes) {
+			if (c.nomObjet.equals(nomObjet)) {
+				if (quantite > 0) {
+					if (quantite > c.quantite) {
+						quantite -= c.quantite;
+						sum += c.quantite;
+						waitingCommandes.remove(c);
+					}
+					else {
+						c.quantite -= quantite;
+						sum += quantite;
+						quantite = 0;
+					}
+				}
+			}
+		}
+		return sum;
+	}
+	
 	@GetMapping
 	public String defaultPage() {
 		return "Service d'inventaire";
@@ -52,8 +87,11 @@ public class InventoryRessource {
 	@PostMapping("/inventory/add")
 	public Objet addObjet(@RequestBody Map<String,String> body) {
 		for (Objet o : inventory) {
-			if (o.getNom().equals(body.get("nom"))) {
-				o.setQuantite(o.getQuantite() + Integer.parseInt(body.get("quantite")));
+			String nom = body.get("nom");
+			if (o.getNom().equals(nom)) {
+				int quantite = o.getQuantite() + Integer.parseInt(body.get("quantite"));
+				int enAttente = remplirCommandesEnAttente(nom, quantite);
+				o.setQuantite(quantite - enAttente);
 				return o;
 			}
 		}
@@ -65,8 +103,11 @@ public class InventoryRessource {
 	@PutMapping("/inventory/add")
 	public Objet addQuantity(@RequestBody Map<String,String> body) {
 		for (Objet o : inventory) {
-			if (o.getNom().equals(body.get("nom"))) {
-				o.setQuantite(o.getQuantite() + Integer.parseInt(body.get("quantite")));
+			String nom = body.get("nom");
+			if (o.getNom().equals(nom)) {
+				int quantite = o.getQuantite() + Integer.parseInt(body.get("quantite"));
+				int enAttente = remplirCommandesEnAttente(nom, quantite);
+				o.setQuantite(quantite - enAttente);
 				return o;
 			}
 		}
@@ -77,7 +118,17 @@ public class InventoryRessource {
 	public Objet removeQuantity(@RequestBody Map<String,String> body) {
 		for (Objet o : inventory) {
 			if (o.getNom().equals(body.get("nom"))) {
-				o.setQuantite(o.getQuantite() - Integer.parseInt(body.get("quantite")));
+				int quantite = Integer.parseInt(body.get("quantite"));
+				int idCommande = Integer.parseInt(body.get("idCommande"));
+				String nomObjet = body.get("nomObjet");
+				if (o.getQuantite() < quantite) {
+					WaitingCommande wc = new WaitingCommande(idCommande, quantite, nomObjet);
+					waitingCommandes.add(wc);
+					o.setQuantite(0);
+				}
+				else {
+					o.setQuantite(o.getQuantite() - Integer.parseInt(body.get("quantite")));
+				}
 				return o;
 			}
 		}
@@ -87,8 +138,11 @@ public class InventoryRessource {
 	@PutMapping("/inventory/changeQuantity") 
 	public Objet updateQuantity( @RequestBody Map<String,String> body) {
 		for (Objet o : inventory) {
-			if (o.getNom().equals(body.get("nom"))) {
-				o.setQuantite(Integer.parseInt(body.get("quantite")));
+			String nom = body.get("nom");
+			if (o.getNom().equals(nom)) {
+				int quantite = Integer.parseInt(body.get("quantite"));
+				int enAttente = remplirCommandesEnAttente(nom, quantite);
+				o.setQuantite(quantite - enAttente);
 				return o;
 			}
 		}
@@ -115,5 +169,10 @@ public class InventoryRessource {
 			}
 		}
 		return null;
+	}
+	
+	@GetMapping("/inventory/CommandesEnAttente")
+	public ArrayList<WaitingCommande> getWaitingCommandes() {
+		return waitingCommandes;
 	}
 }
