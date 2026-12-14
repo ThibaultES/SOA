@@ -19,7 +19,12 @@ import insa.soa.OrderService.model.Commande;
 public class Commanderessource {
 
 	private static ArrayList<Commande> commandeList = new ArrayList<>();
-	private final InventoryRestClient inventoryClient = new InventoryRestClient();
+	
+	private final InventoryRestClient inventoryClient;
+
+	public Commanderessource(InventoryRestClient inventoryClient) {
+		this.inventoryClient = inventoryClient;
+	}
 	
 	public static ArrayList<Commande> commandeList() {
 		return commandeList;
